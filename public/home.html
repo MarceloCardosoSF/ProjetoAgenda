@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Home</title>
+</head>
+<body>
+  <h1>Home</h1>
+  <button id="logout">Sair</button>
+  <hr>
+
+  <h2>Pessoas</h2>
+  <input id="p_nome" placeholder="nome">
+  <input id="p_cpf" placeholder="cpf">
+  <button id="addPessoa">Adicionar</button>
+  <ul id="pessoas"></ul>
+
+  <hr>
+
+  <h2>Agendas</h2>
+  <input id="a_pid" type="number" placeholder="pessoa_id">
+  <input id="a_tit" placeholder="título">
+  <input id="a_data" type="date">
+  <button id="addAgenda">Adicionar</button>
+  <ul id="agendas"></ul>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      if (!token) { location.replace('/login'); return; }
+
+      const $ = (id) => document.getElementById(id);
+
+      
+      const btnLogout    = $('logout');
+      const ulPessoas    = $('pessoas');
+      const ulAgendas    = $('agendas');
+      const inpPNome     = $('p_nome');
+      const inpPCpf      = $('p_cpf');
+      const btnAddPessoa = $('addPessoa');
+      const inpAPid      = $('a_pid');
+      const inpATit      = $('a_tit');
+      const inpAData     = $('a_data');
+      const btnAddAgenda = $('addAgenda');
+
+      const authHeader = { Authorization: 'Bearer ' + token };
+      const jsonHeader = { ...authHeader, 'Content-Type': 'application/json' };
+      const handle401 = (res) => { if (res.status === 401) { localStorage.clear(); location.replace('/login'); return true; } return false; };
+
+      
+      async function loadPessoas() {
+        try {
+          const res = await fetch('/pessoas', { headers: authHeader });
+          if (handle401(res)) return;
+          const data = await res.json();
+
+          ulPessoas.innerHTML = '';
+          (data || []).forEach(p => {
+            const li = document.createElement('li');
+            li.textContent = `#${p.id} ${p.nome} (${p.cpf}) `;
+
+            const del = document.createElement('button');
+            del.textContent = 'Excluir';
+            del.onclick = async () => {
+              const r = await fetch(`/pessoas/${p.id}`, { method: 'DELETE', headers: authHeader });
+              if (handle401(r)) return;
+              if (!r.ok) {
+                const e = await r.json().catch(()=>({}));
+                alert(e.erro || 'Erro ao excluir');
+                return;
+              }
+              loadPessoas();
+            };
+
+            li.appendChild(del);
+            ulPessoas.appendChild(li);
+          });
+        } catch (e) {
+          ulPessoas.innerHTML = `<li>Erro: ${e.message}</li>`;
+          console.error(e);
+        }
+      }
+
+      btnAddPessoa.onclick = async () => {
+        const body = { nome: inpPNome.value.trim(), cpf: inpPCpf.value.trim() };
+        if (!body.nome || !body.cpf) return alert('Preencha nome/cpf');
+        const r = await fetch('/pessoas', { method: 'POST', headers: jsonHeader, body: JSON.stringify(body) });
+        if (handle401(r)) return;
+        if (!r.ok) return alert('Erro ao criar pessoa');
+        inpPNome.value=''; inpPCpf.value='';
+        loadPessoas();
+      };
+
+
+      async function loadAgendas(){
+        const r = await fetch('/agendas', { headers: authHeader });
+        if (handle401(r)) return;
+        const lista = await r.json();
+
+        ulAgendas.innerHTML='';
+        (lista || []).forEach(a => {
+          const li = document.createElement('li');
+          li.textContent = `#${a.id} ${a.titulo} ${a.dataMarcada} (pessoa ${a.pessoa_id} ${a.pessoa_nome||''}) `;
+
+          const del = document.createElement('button');
+          del.textContent='Excluir';
+          del.onclick = async () => {
+            const resp = await fetch(`/agendas/${a.id}`, { method:'DELETE', headers: authHeader });
+            if (handle401(resp)) return;
+            loadAgendas();
+          };
+
+          li.appendChild(del);
+          ulAgendas.appendChild(li);
+        });
+      }
+
+      btnAddAgenda.onclick = async () => {
+        const body = { pessoa_id: Number(inpAPid.value), titulo: inpATit.value.trim(), dataMarcada: inpAData.value };
+        if (!body.pessoa_id || !body.titulo || !body.dataMarcada) return alert('Preencha todos');
+        const r = await fetch('/agendas', { method:'POST', headers: jsonHeader, body: JSON.stringify(body) });
+        if (handle401(r)) return;
+        const data = await r.json();
+        if (!r.ok) return alert(data.erro || 'Erro ao criar agenda');
+        inpAPid.value=''; inpATit.value=''; inpAData.value='';
+        loadAgendas();
+      };
+
+      btnLogout.onclick = () => { localStorage.clear(); location.replace('/login'); };
+
+    
+      loadPessoas();
+      loadAgendas();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+Agenda (Node + MySQL)
+
+Projeto simples de agenda com:
+- Node.js + Express
+- MySQL (XAMPP)
+- JWT para login
+- Telas minimalistas: /login e /home (HTML puro)
+
+------- Requisitos
+- Node
+- MySQL rodando (XAMPP)
+- VS Code + Thunder Client (pra gerar um Token)
+
+------- Instalação de dependencias
+
+npm i
+npm i express mysql2 dotenv jsonwebtoken
+
+
+------------- Conteúdo para .env:
+
+DB_HOST=127.0.0.1
+DB_USER=root
+DB_PASSWORD=
+DB_PORT=3306
+JWT_SECRET=chavemestre
+JWT_EXPIRES=1h
+
+
+Rodar o server:
+
+node src/server.js
+A API sobe em http://localhost:3000
+Para logar: 
+email: admin@agenda.com
+senha: 123456
+
+------------ Login pra gerar o token caso queira testar a proteção das rotas fora do html:
+{ "email": "admin@agenda.com", "senha": "123456" }

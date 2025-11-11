@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>Login</title>
+<h1>Login</h1>
+<input id="email" placeholder="email" value="admin@agenda.com">
+<input id="senha" placeholder="senha" value="" type="password">
+<button id="btn" type="button">Entrar</button>
+<div id="msg" style="margin-top:8px;color:#444"></div>
+
+<script>
+
+  const $ = (id) => document.getElementById(id);
+  const emailInput = $('email');
+  const senhaInput = $('senha');
+  const btn = $('btn');
+  const msg = $('msg');
+
+  btn.addEventListener('click', async () => {
+    try {
+      const email = emailInput.value.trim();
+      const senha = senhaInput.value;
+      if (!email || !senha) { msg.textContent = 'Informe email e senha.'; return; }
+
+      const r = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, senha })
+      });
+
+      const data = await r.json();
+      if (!r.ok) { msg.textContent = data.erro || 'Falha no login'; return; }
+
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.usuario));
+      location.href = '/home';  // redireciona após sucesso
+    } catch (e) {
+      msg.textContent = e.message || 'Erro inesperado';
+    }
+  });
+</script>

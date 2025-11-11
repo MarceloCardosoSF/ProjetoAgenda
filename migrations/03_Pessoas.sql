@@ -1,0 +1,8 @@
+Use projetoAgenda;
+
+CREATE TABLE pessoas (
+    pessoas_id INT AUTO_INCREMENT PRIMARY KEY,
+    nome TEXT NOT NULL,
+    cpf TEXT NOT NULL UNIQUE,
+    criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
